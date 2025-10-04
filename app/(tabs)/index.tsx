@@ -1,98 +1,236 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from "react";
+import { Alert,Image,Pressable,ScrollView,StyleSheet,Text,View,useColorScheme } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import {Colors } from "../../constants/Colors"
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+
+interface Producto{
+    id: number;
+    nombre: string;
+    descripcion: string;
+    precio: number;
+    imagen: any;
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+export default function index() {
+    
+    const colorScheme = useColorScheme();
+    const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
+   const [productos, setProductos] = useState<Producto[]>([
+    {
+        id: 1,
+        nombre: 'Power',
+        descripcion: 'Power sabor a mora',
+        precio: 10.99,
+        imagen: require('../../assets/images/power.png'),
+    },
+    {
+        id: 2,
+        nombre: 'Producto 2',
+        descripcion: 'Descripción del producto 2',
+        precio: 20.99,
+        imagen: require('../../assets/images/image.png'),
+    },
+    {
+        id: 3,
+        nombre: 'Producto 3',
+        descripcion: 'Descripción del producto 3',
+        precio: 30.99,
+        imagen: require('../../assets/images/chile.webp'),
+    }
+   ]);
+
+    const ConsultarProducto = (id: number) => {
+        Alert.alert('Informacion del producto','Nombre:',
+            [
+            {
+                text: 'Cancelar',
+                style: 'cancel'
+            },
+            {
+                text: 'Esperar',
+                style: 'destructive'
+            },
+            {
+                text: 'Eliminar',
+                style: 'destructive',
+                onPress: () => {
+                    setProductos(productos.filter(producto => producto.id !== id));
+                }
+            }
+        ]);
+    }
+
+   
+
+   return( 
+    <ScrollView style = {{backgroundColor: colors.background}}>
+        <View style={styles.ViewTop}>
+            <Text style={{color: colors.text, fontSize: 52}}>Productos</Text>
+            {productos.length> 0 && (
+                <Text style={{color: colors.text, fontSize:18,marginTop:10}}>200 productos{}
+                </Text>
+            )}
+        </View>
+
+            {productos.length === 0 ?(
+                <View style = {styles.emptyCart}>
+                    <Text style={{color: colors.text, fontSize: 18, textAlign: 'center'}}>
+                        Lista vacia
+                    </Text>
+
+                </View>
+            ):(
+                productos.map((producto) =>(
+                    <View key={producto.id} style={[styles.viewCard,{backgroundColor:colors.background}]}>
+                        <View  style={styles.ImageContainer}>
+                            < Image source={producto.imagen} style={styles.productImage}/>  
+                        </View>
+                    <View style={styles.productDetails}>
+                        <Text style={[styles.productName,{color:colors.text}]}>
+                        {producto.nombre}
+
+                        </Text>
+                        <Text style={[styles.productDescription,{color: colors.text}]}>
+                            {producto.descripcion}
+                        </Text>
+
+                        <Text style= {[styles.productPrice,{color: colors.text}]}>
+                            ${producto.precio.toFixed(2)}
+                        </Text>
+                        
+                        <View style={styles.buttonContainer}>
+                            <Pressable
+                            style = {({pressed})=>[
+                                styles.buttonDelete,
+                                {backgroundColor: pressed ? '#ff6666' : '#ff3333'}
+                            ]}
+                            onPress={() => ConsultarProducto(producto.id)}
+                            >
+                                <Text style={styles.deleteIcon}>👁️</Text>
+                                <Text style={styles.buttonText}>Consultar</Text>
+                            </Pressable>
+                        </View>
+
+                    </View>
+
+                    </View>
+                ))
+            )
+        
+        }
+
+
+    </ScrollView>
+   )
+
+}
+
+   const styles = StyleSheet.create({
+       ViewTop: {
+           marginTop: 200,
+           marginLeft:25,
+           marginRight:25,
+       },
+       emptyCart: {
+           marginTop: 50,
+           alignItems: 'center',
+           justifyContent: 'center',
+           padding: 20
+        },
+
+       viewCard: {
+         marginTop:20,
+         borderRadius:10,
+         marginLeft:20,
+            marginRight:20,
+            backgroundColor: 'red',
+            height:'auto',
+            flexDirection: 'row',
+            alignItems:'flex-start',
+            padding:15,
+            shadowColor: '#000',
+            shadowOffset:{
+                width:0,
+                height:2,
+            },
+            shadowOpacity:0.25,
+            shadowRadius:3.84,
+            elevation:5,
+       },
+       ImageContainer: {
+           flex:1,
+           alignItems: 'center',
+           justifyContent: 'center',
+       },
+       productImage: {
+           width: 100,
+           height: 100,
+           borderRadius: 8,
+       },
+       productDetails: {
+           flex: 2,
+           paddingLeft:15,
+           justifyContent:"space-between"
+       },
+       productName: {
+           fontSize: 18,
+           fontWeight: 'bold',
+           marginBottom:5
+       },
+       productDescription: {
+           fontSize: 14,
+           opacity: 0.8,
+           marginBottom:5,
+           lineHeight:20,
+           color: '#666',
+       },
+       productPrice: {
+           fontSize: 16,
+           fontWeight:'600',
+              marginBottom:10,
+       },
+       buttonContainer: {
+           flexDirection: 'row',
+           alignItems: 'center',
+       },
+       buttonDelete: {
+           flexDirection: 'row',
+           alignItems: 'center',
+           justifyContent: 'center',
+           height:40,
+           paddingHorizontal:15,
+           borderRadius: 8,
+           shadowColor: '#000',
+              shadowOffset: {
+                width:0,
+                height:1,
+              },
+                shadowOpacity:0.22,
+                shadowRadius:2.22,
+                elevation:3,
+       },
+       deleteIcon: {
+           fontSize:16,
+           marginRight:5
+       },
+       buttonText: {
+           color: '#fff',
+           fontSize:14,
+              fontWeight: '600'
+       },
+       buttonAdd:{
+        height:40,
+        padding:10,
+        borderRadius:5,
+        marginTop:10,
+        marginRight:10,
+        marginLeft:10,
+        alignItems:'center',
+        justifyContent:'center'
+       }
+   })
+
+
